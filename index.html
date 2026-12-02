@@ -10771,7 +10771,7 @@ const ACHIEVEMENTS = [
 ];
 const ACH_BY_ID = {}; ACHIEVEMENTS.forEach(([, list]) => list.forEach(a => ACH_BY_ID[a[0]] = a));
 const ACH_KEY = 'catguard.ach';
-const BUILD = '2026-12-02 11:10';                                              // stamped when the site is published
+const BUILD = '2026-12-02 15:18';                                              // stamped when the site is published
 async function checkForUpdates() {                                     // manual resync: fetch the live page, and if it's newer, drop the offline copy and reload
   if (!navigator.onLine) { camToast("You're offline: connect to the internet to check", 2800); return; }
   camToast('Checking for updates…', 1500);
@@ -43673,6 +43673,7 @@ try { pf2Fill(); } catch (e) { console.error(e); }
   // The old buttons stay in the page, hidden: every new button just clicks the old one, so the games start exactly as before.
   // To announce a release, add an entry at the top of HM_NEWS (n = update number, d = date, l = 2 or 3 lines).
   const HM_NEWS = [
+    { n: 341, d: '2 Dec', l: [['🎓', '<b>Tricks face you</b>: PKR does her tricks facing you again, and Spin still spins.']] },   /* (FIX341) */
     { n: 340, d: '2 Dec', l: [['🌀', '<b>PKR’s Spin trick</b> works again after she’s been standing still.'], ['🐱', '<b>Second wind</b> isn’t used up by a bite that bounced off the cushion.'], ['📈', '<b>Smoother levels</b> in Zombie Night: no sudden jumps at level 20 and 40.']] },   /* (FIX340) */
     { n: 339, d: '2 Dec', l: [['🎓', '<b>PKR shows off her tricks:</b> once she learns a trick in PKR Care, tap 🎓 in Free roam and she does it right there.'], ['💗', '<b>Her mood follows her:</b> a well-loved PKR purrs while she rests, and a sleepy one dozes off sooner.']] },   /* (CARE3_V1) */
     { n: 338, d: '2 Dec', l: [['🔓', '<b>Zombie Night unlocks:</b> 7 weapons and 8 passives now open by doing things, like lasting 5 minutes or KOing 50 gnomes.'], ['📖', '<b>A Collection page:</b> every weapon, passive, evolution and zombie, with hints for the ones still to find.']] },   /* (Z4F_V1) */
@@ -52849,7 +52850,9 @@ function care3Install() {
       const r = f.apply(this, arguments);
       try { const K = W && W.skel; if (K && K.stillT > 8 && gameMode === 'walk' && (C.purrT -= dt) <= 0) { C.purrT = 20 + Math.random() * 15; if (care3Mood().loved) { try { purr(2.2); floatText(walk.pos.clone().setY(walk.pos.y + 0.85), '💗', 'name'); } catch (e) {} } } } catch (e) {}
       return r; }; }
-  if (typeof cl2Turn === 'function') { const f = cl2Turn; cl2Turn = function () { if (care3S().tk) return; return f.apply(this, arguments); }; }   /* (340: her turn-to-camera waits while she does a trick) */
+  if (typeof cl2Turn === 'function') { const f = cl2Turn; cl2Turn = function () { const T = care3S().tk; if (!T) return f.apply(this, arguments);   /* (341: during a trick she keeps the way she was facing, e.g. toward the camera; the spin goes on top) */
+      const W = walk.rig; if (!W || !W.g) return; const y = walk.face + ((cl2Turn.off ?? f.off) || 0) + (T.k === 'spin' ? Math.min(1, T.t / T.dur) * Math.PI * 2 : 0);
+      W.g.rotation.y = y; if (W.shadow) W.shadow.rotation.z = y; }; }
   { const f = nap1Tick; nap1Tick = function (K, dt) { try { if (K && (care3S().slT = (care3S().slT || 0) - dt) <= 0) { care3S().slT = 5; care3S().sleepy = care3Mood().sleepy; } if (care3S().sleepy && K) { K.idleT = (K.idleT || 0) + dt; if (K.stillT > 0) K.stillT += dt; } } catch (e) {} return f.apply(this, arguments); }; }
 }
 try { care3Install(); } catch (e) { console.error(e); }
