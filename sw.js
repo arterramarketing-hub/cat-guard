@@ -67,8 +67,9 @@ self.addEventListener('message', e => {                               // the gam
   if (!e.data || e.data.type !== 'pkd-ask') return;
   e.waitUntil(caches.open(CACHE).then(async c => {
     if (refreshing) await refreshing;
-    const hit = await c.match('./index.html'); if (!hit) return;
-    const b = await savedBuild(c, hit);
-    if (b && b !== e.data.build && e.source) e.source.postMessage({ type: 'pkd-update', build: b });
+    const hit = await c.match('./index.html'), b = hit ? await savedBuild(c, hit) : '';
+    if (!e.source) return;
+    if (b && b !== e.data.build) e.source.postMessage({ type: 'pkd-update', build: b });
+    else e.source.postMessage({ type: 'pkd-same' });                 // (BOOT2_V1: "same" too, so the loading screen needn't wait for nothing)
   }));
 });
